@@ -1,0 +1,62 @@
+{% extends "todos/base.html" %}
+
+{% block content %}
+<form method="post" class="input-group mb-3">
+  {% csrf_token %}
+  {{ form.title }}
+  <button type="submit" class="btn btn-primary">Add</button>
+</form>
+
+<form method="get" class="input-group mb-4">
+  <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search tasks...">
+  <button type="submit" class="btn btn-outline-secondary">Search</button>
+  {% if query %}
+    <a href="{% url 'task_list' %}" class="btn btn-outline-danger">Clear</a>
+  {% endif %}
+</form>
+
+<ul class="list-group mb-3">
+  {% for task in page_obj %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span class="{% if task.completed %}text-decoration-line-through text-muted{% endif %}">
+        {{ task.title }}
+      </span>
+      <div class="d-flex gap-1">
+        <form method="post" action="{% url 'task_complete' task.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm {% if task.completed %}btn-secondary{% else %}btn-success{% endif %}">
+            {% if task.completed %}Undo{% else %}Complete{% endif %}
+          </button>
+        </form>
+        <a href="{% url 'task_edit' task.pk %}" class="btn btn-sm btn-warning">Edit</a>
+        <form method="post" action="{% url 'task_delete' task.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </div>
+    </li>
+  {% empty %}
+    <li class="list-group-item text-center text-muted">No tasks found.</li>
+  {% endfor %}
+</ul>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav>
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Previous</a>
+      </li>
+    {% endif %}
+    <li class="page-item disabled">
+      <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    </li>
+    {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Next</a>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
