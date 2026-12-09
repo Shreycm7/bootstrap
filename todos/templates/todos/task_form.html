@@ -1,20 +1,21 @@
 {% extends "todos/base.html" %}
 
 {% block content %}
-<div class="card p-4">
-  <h4 class="mb-3">Edit Task</h4>
+<div class="card-box">
   <form method="post">
     {% csrf_token %}
-    <div class="mb-3">
-      <label class="form-label">Title</label>
+    <div class="field">
+      <label class="field-label" for="{{ form.title.id_for_label }}">Task</label>
       {{ form.title }}
     </div>
-    <div class="form-check mb-3">
+    <label class="check-row" for="{{ form.completed.id_for_label }}">
       {{ form.completed }}
-      <label class="form-check-label">Completed</label>
+      <span>Completed</span>
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-dark">Save</button>
+      <a href="{% url 'task_list' %}" class="btn btn-ghost">Cancel</a>
     </div>
-    <button type="submit" class="btn btn-primary">Save</button>
-    <a href="{% url 'task_list' %}" class="btn btn-secondary">Cancel</a>
   </form>
 </div>
 {% endblock %}
